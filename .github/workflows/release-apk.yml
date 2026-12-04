@@ -1,0 +1,128 @@
+# What: Automated GitHub Actions workflow to build, R8-shrink, sign, and publish SYLHEX Focus APK.
+# Why: Lets you generate a ~11 MB installable Release APK directly from GitHub on your phone without needing a PC or Android Studio.
+# How it looks to user: In GitHub -> Actions -> "Build & Release SYLHEX Focus APK" -> tap "Run workflow", and your .apk appears in GitHub Releases & Artifacts.
+
+name: Build & Release SYLHEX Focus APK
+
+on:
+  # What: Allows manual 1-tap triggering from the GitHub website or mobile browser.
+  # Why: Gives you full control to build a release APK anytime without pushing a git tag first.
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag name (e.g. v2.1.0)'
+        required: true
+        default: 'v2.1.0'
+        type: string
+
+  # What: Automatically runs when you push a version tag starting with "v" (e.g. v2.1.0).
+  # Why: Standard release automation when tagging versions in GitHub.
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  # What: Grants the workflow permission to create a GitHub Release and upload the .apk file.
+  # Why: Without contents:write, GitHub blocks attaching the APK to Releases with a 403 error.
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      # What: Checks out your SYLHEX Focus repository code.
+      # Why: Required so Gradle has access to all Kotlin/Compose source files.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # What: Installs JDK 17 (Temurin distribution).
+      # Why: Modern Android Gradle Plugin (AGP 8.x) and Kotlin require Java 17 to compile.
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # What: Grants execute permission to gradlew and sets up Gradle caching.
+      # Why: Files pushed from web editors or AI Studio sometimes lack +x permissions on gradlew.
+      - name: Grant gradlew permission & setup Gradle
+        run: chmod +x ./gradlew
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # What: Builds the R8-minified, resource-shrunk Release APK.
+      # Why: Produces the lightweight (~11 MB) production build instead of the bloated debug APK.
+      - name: Build Release APK
+        run: ./gradlew assembleRelease
+
+      # What: Signs the Release APK so any Android phone can install it immediately.
+      # Why: Android rejects unsigned release APKs; uses your GitHub Secrets keystore if configured, or generates a temporary signing key automatically so Day-1 sharing works with zero setup.
+      - name: Sign Release APK
+        id: sign_apk
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          RAW_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ -z "$RAW_APK" ]; then
+            echo "No release APK found!"
+            exit 1
+          fi
+
+          mkdir -p release_output
+          OUT_APK="release_output/SYLHEX-Focus.apk"
+
+          # Find apksigner from the pre-installed Android SDK on GitHub runner
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER=$(find "$SDK_DIR/build-tools" -name "apksigner" | sort -V | tail -n 1)
+
+          if [[ "$RAW_APK" == *"unsigned"* ]]; then
+            if [ -n "$KEYSTORE_BASE64" ]; then
+              echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
+              "$APKSIGNER" sign --ks release.keystore --ks-pass "pass:$KEYSTORE_PASSWORD" --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASSWORD" --out "$OUT_APK" "$RAW_APK"
+            else
+              # Zero-setup fallback keystore so the APK is immediately installable on any phone
+              keytool -genkeypair -v -keystore temp.keystore -alias sylhex -keyalg RSA -keysize 2048 -validity 10000 -storepass sylhex123 -keypass sylhex123 -dname "CN=SYLHEX Focus, O=fahim-ling"
+              "$APKSIGNER" sign --ks temp.keystore --ks-pass pass:sylhex123 --ks-key-alias sylhex --key-pass pass:sylhex123 --out "$OUT_APK" "$RAW_APK"
+            fi
+          else
+            cp "$RAW_APK" "$OUT_APK"
+          fi
+
+          ls -lh "$OUT_APK"
+
+      # What: Saves the APK as a downloadable GitHub Actions artifact.
+      # Why: Lets you test-download the APK directly from the Actions tab before or alongside public releases.
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SYLHEX-Focus-APK
+          path: release_output/SYLHEX-Focus.apk
+
+      # What: Determines the release tag name (from manual input or git tag).
+      # Why: Ensures both manual runs and tag pushes publish cleanly to GitHub Releases.
+      - name: Resolve Release Tag
+        id: tag_info
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "TAG=${{ inputs.release_tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "TAG=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      # What: Creates/updates a GitHub Release and attaches SYLHEX-Focus.apk for public free download.
+      # Why: Gives friends, recruiters, and your portfolio (https://fahim-ling.github.io) a clean 1-click download link.
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag_info.outputs.TAG }}
+          name: "SYLHEX Focus ${{ steps.tag_info.outputs.TAG }}"
+          body: |
+            Offline-first, privacy-first personal productivity & focus OS built with Kotlin & Jetpack Compose.
+            - ~11 MB R8-minified Release APK
+            - Zero ads, zero telemetry, 100% local-first
+          files: release_output/SYLHEX-Focus.apk
