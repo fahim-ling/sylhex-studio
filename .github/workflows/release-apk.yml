@@ -67,30 +67,60 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          RAW_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          RAW_APK=""
+          if [ -f "app/build/outputs/apk/release/app-release-unsigned.apk" ]; then
+            RAW_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          elif [ -f "app/build/outputs/apk/release/app-release.apk" ]; then
+            RAW_APK="app/build/outputs/apk/release/app-release.apk"
+          else
+            RAW_APK=$(find app/build/outputs/apk/release -maxdepth 1 -name "*.apk" | sort | head -n 1)
+          fi
+
           if [ -z "$RAW_APK" ]; then
             echo "No release APK found!"
             exit 1
           fi
 
           mkdir -p release_output
-          OUT_APK="release_output/SYLHEX-Focus.apk"
+          OUT_APK="release_output/app-release.apk"
 
           # Find apksigner from the pre-installed Android SDK on GitHub runner
           SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           APKSIGNER=$(find "$SDK_DIR/build-tools" -name "apksigner" | sort -V | tail -n 1)
 
-          if [[ "$RAW_APK" == *"unsigned"* ]]; then
-            if [ -n "$KEYSTORE_BASE64" ]; then
-              echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
-              "$APKSIGNER" sign --ks release.keystore --ks-pass "pass:$KEYSTORE_PASSWORD" --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASSWORD" --out "$OUT_APK" "$RAW_APK"
-            else
-              # Zero-setup fallback keystore so the APK is immediately installable on any phone
-              keytool -genkeypair -v -keystore temp.keystore -alias sylhex -keyalg RSA -keysize 2048 -validity 10000 -storepass sylhex123 -keypass sylhex123 -dname "CN=SYLHEX Focus, O=fahim-ling"
-              "$APKSIGNER" sign --ks temp.keystore --ks-pass pass:sylhex123 --ks-key-alias sylhex --key-pass pass:sylhex123 --out "$OUT_APK" "$RAW_APK"
-            fi
-          else
+          if [ -z "$APKSIGNER" ]; then
+            echo "No apksigner found under $SDK_DIR/build-tools"
+            exit 1
+          fi
+
+          if "$APKSIGNER" verify --verbose "$RAW_APK" >/dev/null 2>&1; then
+            echo "Release APK is already signed: $RAW_APK"
             cp "$RAW_APK" "$OUT_APK"
+          else
+            if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+              echo "Signing with the configured GitHub keystore"
+              echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
+              SIGNER_KEYSTORE="release.keystore"
+              SIGNER_STORE_PASSWORD="$KEYSTORE_PASSWORD"
+              SIGNER_KEY_ALIAS="$KEY_ALIAS"
+              SIGNER_KEY_PASSWORD="$KEY_PASSWORD"
+            else
+              echo "Signing secrets are unset or incomplete; signing with an ephemeral CI keystore"
+              keytool -genkeypair -v -keystore temp.keystore -alias sylhex -keyalg RSA -keysize 2048 -validity 10000 -storepass sylhex123 -keypass sylhex123 -dname "CN=SYLHEX Focus, O=fahim-ling"
+              SIGNER_KEYSTORE="temp.keystore"
+              SIGNER_STORE_PASSWORD="sylhex123"
+              SIGNER_KEY_ALIAS="sylhex"
+              SIGNER_KEY_PASSWORD="sylhex123"
+            fi
+
+            "$APKSIGNER" sign \
+              --ks "$SIGNER_KEYSTORE" \
+              --ks-pass "pass:$SIGNER_STORE_PASSWORD" \
+              --ks-key-alias "$SIGNER_KEY_ALIAS" \
+              --key-pass "pass:$SIGNER_KEY_PASSWORD" \
+              --out "$OUT_APK" \
+              "$RAW_APK"
+            "$APKSIGNER" verify --verbose "$OUT_APK"
           fi
 
           ls -lh "$OUT_APK"
@@ -101,7 +131,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SYLHEX-Focus-APK
-          path: release_output/SYLHEX-Focus.apk
+          path: release_output/app-release.apk
+          if-no-files-found: error
 
       # What: Determines the release tag name (from manual input or git tag).
       # Why: Ensures both manual runs and tag pushes publish cleanly to GitHub Releases.
@@ -125,4 +156,4 @@ jobs:
             Offline-first, privacy-first personal productivity & focus OS built with Kotlin & Jetpack Compose.
             - ~11 MB R8-minified Release APK
             - Zero ads, zero telemetry, 100% local-first
-          files: release_output/SYLHEX-Focus.apk
+          files: release_output/app-release.apk
