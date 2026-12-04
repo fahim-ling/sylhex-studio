@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What: Android 12+ (API 31+) application theme configuring the native SplashScreen API attributes.
+  Why: Isolates API 31+ splash attributes in values-v31 while applying the #0D2A22 backdrop and 66% inset logo.
+  How it looks to user: Shows a #0D2A22 splash screen with the unclipped hourglass logo centered at startup.
+-->
+<resources>
+    <style name="Theme.MyApplication" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenBackground">#0D2A22</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+</resources>

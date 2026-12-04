@@ -161,10 +161,14 @@ class AudioPlaybackService : Service() {
             Notification.Builder(this)
         }
 
+        // What: Attaches the full-color brand logo as the media notification artwork.
+        // Why: Provides consistent brand identity on lock-screen and shade media controls.
+        // How it looks to user: Displays the hourglass logo alongside play/pause and stop controls during audio playback.
         return builder
             .setContentTitle(title)
             .setContentText(if (isPlaying) "SYLHEX Listening Studio • Playing" else "SYLHEX Listening Studio • Paused")
             .setSmallIcon(android.R.drawable.ic_lock_silent_mode_off)
+            .setLargeIcon(NotificationHelper.brandLargeIcon(this))
             .setContentIntent(openAppIntent)
             .setOngoing(isPlaying)
             .addAction(

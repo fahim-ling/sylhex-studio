@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  What: Adaptive launcher icon wrapper combining the #0D2A22 background and 66%-safe-zone foreground PNG.
+  Why: Replaces old vector/monochrome layers so OEM launcher masks never clip or tint the uploaded artwork.
+  How it looks to user: Shows the crisp hourglass artwork centered inside any launcher shape (circle, squircle, rounded square).
+-->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/ic_launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
 </adaptive-icon>

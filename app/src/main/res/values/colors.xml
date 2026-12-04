@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  What: Shared color resources including the #0D2A22 brand backdrop for adaptive icons and launch splash.
+  Why: Keeps the splash screen and adaptive icon background synchronized from one color definition.
+  How it looks to user: Ensures a seamless #0D2A22 color across the launcher icon and app launch screen.
+-->
 <resources>
     <color name="purple_200">#FFBB86FC</color>
     <color name="purple_500">#FF6200EE</color>
@@ -7,4 +12,6 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="ic_launcher_background">#0D2A22</color>
+    <color name="splash_background">#0D2A22</color>
 </resources>

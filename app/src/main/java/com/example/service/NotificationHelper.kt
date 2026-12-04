@@ -7,11 +7,14 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.MainActivity
+import com.example.R
 
 /**
  * Centralizes notification channel creation and permission-safe local notification dispatch
@@ -29,6 +32,26 @@ object NotificationHelper {
     const val NOTIFICATION_ID_MEDICINE_BASE = 2000
     const val NOTIFICATION_ID_PRAYER = 3001
     const val NOTIFICATION_ID_MEDIA = 4001
+
+    @Volatile
+    private var cachedBrandIcon: Bitmap? = null
+
+    /**
+     * What: Loads and caches a Binder-safe (~256x256) copy of the exact brand logo bitmap for notifications.
+     * Why: Status-bar small icons require monochrome masks, while setLargeIcon renders full-color artwork without exceeding Binder limits.
+     * How it looks to user: Displays the crisp full-color hourglass logo inside expanded and collapsed notification cards.
+     */
+    fun brandLargeIcon(context: Context): Bitmap? {
+        cachedBrandIcon?.let { return it }
+        return try {
+            val opts = BitmapFactory.Options().apply { inSampleSize = 4 }
+            BitmapFactory.decodeResource(context.resources, R.drawable.ic_brand_logo, opts)?.also {
+                cachedBrandIcon = it
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -124,6 +147,7 @@ object NotificationHelper {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_MEDICINE_ID)
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setLargeIcon(brandLargeIcon(context))
             .setContentTitle("Medication Reminder: $medicineName")
             .setContentText("$dosage • Scheduled at $scheduledTime")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -161,6 +185,7 @@ object NotificationHelper {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_PRAYER_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setLargeIcon(brandLargeIcon(context))
             .setContentTitle("$prayerName Time")
             .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -196,6 +221,7 @@ object NotificationHelper {
         val title = if (intention.isNotBlank()) "Focus in progress: $intention" else "Focus session in progress"
         val notification = NotificationCompat.Builder(context, CHANNEL_ALERTS_ID)
             .setSmallIcon(android.R.drawable.ic_media_play)
+            .setLargeIcon(brandLargeIcon(context))
             .setContentTitle(title)
             .setContentText(String.format("%02d:%02d remaining — tap to resume live timer", mins, secs))
             .setAutoCancel(true)

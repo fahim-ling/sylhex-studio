@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What: 66% inset wrapper around the exact brand logo for Android 12+ system splash screens.
+  Why: Android 12+ crops splash icons to an inner circular safe zone (~66%); 17% insets prevent clipping the hourglass.
+  How it looks to user: Centers the full hourglass logo cleanly on the #0D2A22 launch splash without edge cutoffs.
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_brand_logo"
+    android:insetLeft="17%"
+    android:insetTop="17%"
+    android:insetRight="17%"
+    android:insetBottom="17%" />

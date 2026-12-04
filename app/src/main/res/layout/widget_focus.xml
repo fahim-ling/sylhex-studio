@@ -21,6 +21,20 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <!--
+              What: Displays the exact uploaded hourglass logo next to the widget title.
+              Why: Keeps the home screen widget visually aligned with the app's launcher and splash branding.
+              How it looks to user: Shows a compact 18dp brand emblem beside "SYLHEX FOCUS" inside the widget.
+            -->
+            <ImageView
+                android:id="@+id/widget_brand_logo"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/app_logo_description"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_brand_logo" />
+
             <TextView
                 android:id="@+id/widget_brand"
                 android:layout_width="wrap_content"

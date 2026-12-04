@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">SYLHEX Focus</string>
+    <string name="app_logo_description">SYLHEX Focus logo</string>
     <string name="widget_focus_description">Today\'s focus minutes, timer countdown, and 1-tap start or pause.</string>
 </resources>

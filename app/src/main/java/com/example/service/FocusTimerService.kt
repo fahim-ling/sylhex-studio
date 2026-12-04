@@ -192,10 +192,14 @@ class FocusTimerService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        // What: Attaches the full-color brand logo as the notification large icon alongside the monochrome status-bar icon.
+        // Why: Gives the live timer notification recognizable SYLHEX branding without causing a solid square in the status bar.
+        // How it looks to user: Shows the hourglass emblem inside the ongoing Focus countdown notification.
         return NotificationCompat.Builder(this, NotificationHelper.CHANNEL_TIMER_ID)
             .setContentTitle(title)
             .setContentText(content)
             .setSmallIcon(android.R.drawable.ic_media_play)
+            .setLargeIcon(NotificationHelper.brandLargeIcon(this))
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  What: Round adaptive launcher icon wrapper combining the #0D2A22 background and 66%-safe-zone foreground PNG.
+  Why: Replaces old vector/monochrome layers so round-icon launchers render the exact artwork unclipped.
+  How it looks to user: Shows the centered hourglass artwork cleanly inside circular launcher icons.
+-->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/ic_launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
 </adaptive-icon>
