@@ -1,0 +1,6 @@
+{
+  "name": "SYLHEX Focus",
+  "description": "Offline-first personal productivity and daily-rhythm application with reliable Pomodoro focus engine, task management, meditation, prayer timer, medication logs, and encrypted backups.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
