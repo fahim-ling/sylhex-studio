@@ -1,7 +1,7 @@
 # SYLHEX Studio
 
 > **SYLHEX** · `/ˈsɪl.hɛks/`  
-> Public software release hub (**SYLHEX STUDIO RELEASES**) by **Fahim Ahmed** ([`fahim-ling`](https://fahim-ling.github.io/))
+> Public software release suite (**SYLHEX STUDIO RELEASES**) by **Fahim Ahmed** ([`fahim-ling`](https://fahim-ling.github.io/))
 
 Public repository for open-source web applications, Android utilities, and upcoming **Google Play Store** releases under **SYLHEX** and **SYLHEX Studio**.
 
