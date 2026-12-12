@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1117" />
+  <title>SYLHEX Studio — Public Apps &amp; Releases by Fahim Ahmed (fahim-ling)</title>
+  <meta name="description" content="Public hub for SYLHEX Studio (SYLHEX STUDIO RELEASES): open-source web apps, Android utilities, and upcoming Google Play Store releases by Fahim Ahmed (fahim-ling)." />
+  <meta name="author" content="Fahim Ahmed (fahim-ling)" />
+  <link rel="canonical" href="https://fahim-ling.github.io/sylhex-studio/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1920'/%3E%3Cpolygon points='32,6 54,19 54,45 32,58 10,45 10,19' fill='none' stroke='%232dd4bf' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1117;
+      --surface: #121a22;
+      --surface-alt: #16202a;
+      --border: #243240;
+      --text: #e6edf3;
+      --muted: #93a4b5;
+      --accent: #2dd4bf;
+      --accent-blue: #38bdf8;
+      --green-bg: #0f2922;
+      --green-border: #1e6b52;
+      --blue-bg: #102438;
+      --blue-border: #1d5c8c;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      line-height: 1.65;
+    }
+    a { color: var(--accent-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      background: #1a2430;
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      color: #a5f3fc;
+      font-size: 0.88em;
+    }
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topnav-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 1rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand span { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      flex-wrap: nowrap;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: clamp(0.78rem, 2.5vw, 0.9rem);
+    }
+    .nav-links a {
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 2.75rem;
+    }
+    .hero-identity {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: stretch;
+      max-width: 100%;
+      margin-bottom: 0.95rem;
+    }
+    .pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      width: 100%;
+      font-size: clamp(0.58rem, 1.8vw, 0.72rem);
+      font-weight: 500;
+      color: #99f6e4;
+      background: rgba(45, 212, 191, 0.07);
+      border: 1px solid rgba(45, 212, 191, 0.22);
+      padding: 0.2rem 0.45rem;
+      border-radius: 999px;
+      margin-bottom: 0.55rem;
+      white-space: nowrap;
+    }
+    h1 {
+      font-size: clamp(2.35rem, 7.6vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      margin: 0 0 0.35rem 0;
+      white-space: nowrap;
+    }
+    .subtitle {
+      color: #b8c7d6;
+      font-size: clamp(0.84rem, 2.6vw, 0.98rem);
+      line-height: 1.55;
+      margin: 0.2rem 0 0 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .sub-line {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .ipa {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+    }
+    .lead {
+      font-size: 1.02rem;
+      color: #cdd9e5;
+      margin: 0 0 1.2rem 0;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      width: 100%;
+      margin-bottom: 1.65rem;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 0.38rem 0.85rem;
+      min-height: 34px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.84rem;
+      line-height: 1.25;
+    }
+    @media (min-width: 640px) {
+      .topnav-inner { flex-wrap: nowrap; padding: 0.75rem 1.25rem; }
+      .nav-links { width: auto; gap: 1.25rem; }
+    }
+    .btn:hover { border-color: var(--accent-blue); text-decoration: none; }
+    .btn.primary {
+      background: var(--accent);
+      color: #071318;
+      border-color: var(--accent);
+    }
+    .btn.primary:hover { background: #5eead4; }
+    h2 {
+      font-size: 1.15rem;
+      margin: 2rem 0 0.9rem 0;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+      margin-bottom: 0.95rem;
+    }
+    .card.featured {
+      border-color: #1f5c52;
+      background: linear-gradient(180deg, #112224 0%, var(--surface) 100%);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #fde68a;
+      background: #271f0c;
+      border: 1px solid #6b5216;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+    .badge.web {
+      color: #7dd3fc;
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+    }
+    .badge.open {
+      color: #6ee7b7;
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+    .card h3 {
+      margin: 0 0 0.45rem 0;
+      font-size: 1.12rem;
+    }
+    .card-subtitle {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 0.14rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid rgba(36, 50, 64, 0.8);
+    }
+    .card p {
+      margin: 0 0 0.75rem 0;
+      color: #c9d5e2;
+      font-size: 0.98rem;
+    }
+    .card-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="topnav" aria-label="Primary Navigation">
+    <div class="topnav-inner">
+      <div class="brand">SYLHEX <span>Studio</span></div>
+      <div class="nav-links">
+        <a href="#android">Android</a>
+        <a href="#web">Web Apps</a>
+        <a href="https://github.com/fahim-ling/sylhex-studio/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://fahim-ling.github.io/" target="_blank" rel="noopener">Portfolio</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header>
+      <div class="hero-identity">
+        <div class="pill">SYLHEX STUDIO RELEASES · Software Suite</div>
+        <h1>SYLHEX Studio</h1>
+        <p class="subtitle">
+          <span class="sub-line">SYLHEX · <span class="ipa">/ˈsɪl.hɛks/</span></span>
+          <span class="sub-line">Built by Fahim Ahmed (<span class="ipa">fahim-ling</span>)</span>
+        </p>
+      </div>
+      <p class="lead">
+        Public home for Android utilities, web applications, and upcoming Google Play Store releases under <strong>SYLHEX</strong>, built to stay lightweight, offline-friendly, and practical.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/fahim-ling/sylhex-studio/releases" target="_blank" rel="noopener">Browse Studio Releases</a>
+        <a class="btn" href="https://github.com/fahim-ling/sylhex-studio" target="_blank" rel="noopener">GitHub Repository</a>
+        <a class="btn" href="https://fahim-ling.github.io/" target="_blank" rel="noopener">Developer Portfolio (fahim-ling)</a>
+      </div>
+    </header>
+
+    <main>
+      <section id="android">
+        <h2>Android &amp; Mobile Releases</h2>
+        <div class="card featured">
+          <span class="badge">Android Utility · Public APK</span>
+          <h3>
+            <a href="https://github.com/fahim-ling/sylhex-studio/releases" target="_blank" rel="noopener">SYLHEX Rivet</a>
+            <span class="card-subtitle">Focus, Habit Tracker &amp; Binaural Beats</span>
+          </h3>
+          <p>
+            Offline-first Android utility for daily study and focus routines. Combines a habit tracker, focus timer, and built-in binaural beats locally on-device with no accounts or telemetry.
+          </p>
+          <div class="card-links">
+            <a href="https://github.com/fahim-ling/sylhex-studio/releases" target="_blank" rel="noopener">Download Latest Release →</a>
+            <a href="https://github.com/fahim-ling/sylhex-studio" target="_blank" rel="noopener">View Source →</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="web">
+        <h2>Web Applications</h2>
+        <div class="card">
+          <span class="badge web">Live Web App</span>
+          <h3>
+            <a href="https://sylhex-research.ai.studio/" target="_blank" rel="noopener">SYLHEX Research</a>
+            <span class="card-subtitle">Multilingual NLP Corpus Workbench</span>
+          </h3>
+          <p>
+            Linguistic workbench for authoring, validating, and syncing Sylheti (<code>syl</code>) lexicons, 5-way parallel sentences, and Syloti Nagri script-preservation labs.
+          </p>
+          <div class="card-links">
+            <a href="https://sylhex-research.ai.studio/" target="_blank" rel="noopener">Launch Live App →</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="badge web">Live Web App</span>
+          <h3>
+            <a href="https://sylhex-strategist.ai.studio/" target="_blank" rel="noopener">SYLHEX Strategist</a>
+            <span class="card-subtitle">Modular Personal Workspace &amp; AI Prompt Lab</span>
+          </h3>
+          <p>
+            Offline-ready modular workspace (10 core modules plus 4 custom slots) for organizing study, projects, focus timers, and AI prompt experiments.
+          </p>
+          <div class="card-links">
+            <a href="https://sylhex-strategist.ai.studio/" target="_blank" rel="noopener">Launch Live App →</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="badge open">Open Roadmap</span>
+          <h3>Upcoming Web &amp; Play Store Releases</h3>
+          <p>
+            Upcoming open-source tools, web utilities, and Google Play Android builds from SYLHEX Studio will be published here.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <strong>SYLHEX Studio</strong> by <a href="https://fahim-ling.github.io/" target="_blank" rel="noopener">Fahim Ahmed (<code>fahim-ling</code>)</a> · MIT License · Contact: <a href="mailto:contact.fahim.ling@gmail.com">contact.fahim.ling@gmail.com</a>
+    </footer>
+  </div>
+  <script>
+    (function alignHeroLines() {
+      var h1 = document.querySelector('.hero-identity h1');
+      var lines = document.querySelectorAll('.hero-identity .sub-line');
+      if (!h1 || !lines.length) return;
+      function fit() {
+        var target = h1.getBoundingClientRect().width;
+        lines.forEach(function (el) {
+          el.style.fontSize = '';
+          el.style.letterSpacing = '0px';
+          var fs = parseFloat(getComputedStyle(el).fontSize);
+          while (el.getBoundingClientRect().width > target && fs > 10) {
+            fs -= 0.25;
+            el.style.fontSize = fs + 'px';
+          }
+          var diff = target - el.getBoundingClientRect().width;
+          var chars = el.textContent.trim().length - 1;
+          if (diff > 0.5 && chars > 0) {
+            el.style.letterSpacing = (diff / chars).toFixed(3) + 'px';
+          }
+        });
+      }
+      fit();
+      window.addEventListener('resize', fit);
+    })();
+  </script>
+</body>
+</html>
